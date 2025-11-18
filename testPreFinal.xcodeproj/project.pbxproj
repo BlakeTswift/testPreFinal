@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		E943B1CC2EC3D5B1002131EB /* CSV in Frameworks */ = {isa = PBXBuildFile; productRef = E943B1CB2EC3D5B1002131EB /* CSV */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		E943B1AD2EC3D046002131EB /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +56,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E943B1CC2EC3D5B1002131EB /* CSV in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +83,7 @@
 				E943B1A12EC3D045002131EB /* testPreFinal */,
 				E943B1AF2EC3D046002131EB /* testPreFinalTests */,
 				E943B1B92EC3D046002131EB /* testPreFinalUITests */,
+				E943B1CA2EC3D5B1002131EB /* Frameworks */,
 				E943B1A02EC3D045002131EB /* Products */,
 			);
 			sourceTree = "<group>";
@@ -90,6 +96,13 @@
 				E943B1B62EC3D046002131EB /* testPreFinalUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		E943B1CA2EC3D5B1002131EB /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -112,6 +125,7 @@
 			);
 			name = testPreFinal;
 			packageProductDependencies = (
+				E943B1CB2EC3D5B1002131EB /* CSV */,
 			);
 			productName = testPreFinal;
 			productReference = E943B19F2EC3D045002131EB /* testPreFinal.app */;
@@ -195,6 +209,9 @@
 			);
 			mainGroup = E943B1962EC3D045002131EB;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E943B1C92EC3D11F002131EB /* XCRemoteSwiftPackageReference "CSV" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E943B1A02EC3D045002131EB /* Products */;
 			projectDirPath = "";
@@ -550,6 +567,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		E943B1C92EC3D11F002131EB /* XCRemoteSwiftPackageReference "CSV" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/yaslab/CSV.swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.5.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		E943B1CB2EC3D5B1002131EB /* CSV */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E943B1C92EC3D11F002131EB /* XCRemoteSwiftPackageReference "CSV" */;
+			productName = CSV;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = E943B1972EC3D045002131EB /* Project object */;
 }
