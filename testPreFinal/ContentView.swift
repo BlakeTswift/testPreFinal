@@ -29,12 +29,18 @@ struct ContentView: View {
     @State var suggestions: [Album] = []
     @State var selectedAlbum: Album? = nil
     var body: some View {
-        
-        if let selectedAlbum = selectedAlbum {
-            albumCard(album: selectedAlbum)
-        } else {
-            albumCard(album: nil)
+        NavigationStack {
+            if let selectedAlbum = selectedAlbum {
+                albumCard(album: selectedAlbum)
+            } else {
+                NavigationLink {
+                    albumSelectView(filename: .constant("demo"), albums: $albums, selectedAlbums: $selectedAlbums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum)
+                } label: {
+                    albumCard(album: nil)
+                }
+            }
         }
+        
         
         
     }

@@ -14,74 +14,74 @@ struct albumSelectView: View {
     @Binding var selectedAlbums: [Album]
     
     @Binding var searchTerm: String
-    @Binding var suggestions: [Album] 
+    @Binding var suggestions: [Album]
     @Binding var selectedAlbum: Album?
     var body: some View {
-        VStack {
-            
-            
-            
-            NavigationStack {
-                if searchTerm.isEmpty {
+        NavigationStack {
+            VStack {
+                Text("DEMO\n \(String(describing: selectedAlbum))")
+                    .multilineTextAlignment(.center)
+                VStack {
+                    if searchTerm.isEmpty {
+                        Text("Search Something to get Started")
+                            .frame(width: 200, height: 60, alignment: .center)
+                            .font(.system(size: 20, weight: .bold, design: .default))
+                            .padding(30)
+                            .multilineTextAlignment(.center)
+                    }
                     
-                }
-                
-                else {
-                    List(suggestions) { suggestion in
-                        ForEach(suggestions) { suggestion in
-                            NavigationLink(destination: albumView(album: suggestion)) {
-                                Text(suggestion.title)
+                    else {
+                        List(suggestions) { suggestion in
+                            ForEach(suggestions) { suggestion in
+                                NavigationLink(destination: albumView(album: suggestion)) {
+                                    Text(suggestion.title)
+                                    
+                                }
                             }
                             
-                            //                            Button {
-                            //                                selectedAlbum = suggestion
-                            //                            } label: {
-                            //                                Text(suggestion.title)
-                            //                            }
+                        }
+
+                        Button("Add") {
+                            let lcCompare = searchTerm.lowercased()
+                            selectedAlbums = albums.filter { $0.artist.lowercased() == lcCompare }
+                            
+                            
                         }
                         
+                        .frame(width: 100, height: 30, alignment: .center)
+                        .font(.system(size: 40, weight: .bold, design: .default))
+                        .buttonStyle(.borderedProminent,)
+                        .padding(30)
                     }
+                    
                     
                 }
                 
             }
             .searchable(text: $searchTerm)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.red.opacity(0.70))
             
-            Button("Add") {
-                let lcCompare = searchTerm.lowercased()
-                selectedAlbums = albums.filter { $0.artist.lowercased() == lcCompare }
+            .onAppear {
+                readFile( )
+            }
+            .onChange(of: albums) { _, _ in
+                if !albums.isEmpty {
+                    selectedAlbums = [albums[0]]
+                }
                 
-                
             }
-            
-            .frame(width: 100, height: 30, alignment: .center)
-            .font(.system(size: 40, weight: .bold, design: .default))
-            .buttonStyle(.borderedProminent,)
-            .padding(30)
-            
-            
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.red.opacity(0.70))
-        
-        .onAppear {
-            readFile( )
-        }
-        .onChange(of: albums) { _, _ in
-            if !albums.isEmpty {
-                selectedAlbums = [albums[0]]
-            }
-            
-        }
-        .onChange(of: searchTerm) { _, newValue in
-            if searchTerm.isEmpty {
-                suggestions = []
-            }
-            else {
-                suggestions = albums.filter { $0.title.lowercased().contains(searchTerm.lowercased())
+            .onChange(of: searchTerm) { _, newValue in
+                if searchTerm.isEmpty {
+                    suggestions = []
+                }
+                else {
+                    suggestions = albums.filter { $0.title.lowercased().contains(searchTerm.lowercased())
+                    }
                 }
             }
         }
+        
         
     }
     
@@ -114,7 +114,7 @@ struct albumSelectView: View {
 }
 
 #Preview {
-
+    
     @Previewable @State var albums: [Album] = []
     @Previewable @State var selectedAlbums: [Album] = []
     @Previewable @State var searchTerm: String = ""
