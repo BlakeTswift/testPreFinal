@@ -80,6 +80,8 @@ struct albumSelectView: View {
 //                                let lcCompare = searchTerm.lowercased()
 //                                selectedAlbums = albums.filter { $0.artist.lowercased() == lcCompare }
 //                                // path = NavigationPath()
+                                searchTerm = ""
+                                selectedAlbum = nil
                                 dismiss()
                             } label: {
                                 Text("Add")
