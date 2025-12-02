@@ -16,33 +16,105 @@ struct Album: Identifiable, Equatable {
     var artist: String
     var genres: String
     
-    
+    static var empty: Album {
+        Album(id: 0, title: "", artist: "", genres: "")
+    }
 }
 
+
+
 struct ContentView: View {
-     var filename: String
+    var filename: String
     
-    @State var albums: [Album] = []
-    @State var selectedAlbums: [Album] = []
+    @State private var path = NavigationPath()
+    
+    @State var albums: [Album] = [Album(id: 1, title: "test1", artist: "", genres: ""), Album(id: 1, title: "test2", artist: "", genres: "")]
+    @State var selectedAlbums: [Album] = [.empty, .empty, .empty, .empty, .empty, .empty]
     
     @State var searchTerm: String = ""
     @State var suggestions: [Album] = []
     @State var selectedAlbum: Album? = nil
+    
+    let columns = [
+        GridItem(.flexible()),
+        GridItem(.flexible())
+    ]
     var body: some View {
-        NavigationStack {
-            if let selectedAlbum = selectedAlbum {
-                albumCard(album: selectedAlbum)
-            } else {
-                NavigationLink {
-                    albumSelectView(filename: .constant("demo"), albums: $albums, selectedAlbums: $selectedAlbums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum)
-                } label: {
-                    albumCard(album: nil)
+        NavigationStack(path: $path) {
+            VStack {
+                LazyVGrid(columns: columns , spacing: 20) {
+                    ForEach(0..<selectedAlbums.count, id: \.self) { index in
+                        let album = selectedAlbums[index]
+                        NavigationLink {
+                            albumSelectView(index: index, selectedAlbums: $selectedAlbums, filename: filename, albums: $albums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum, path: $path)
+                        } label: {
+                            albumCard(album: album)
+                        }
+                        // .border(Color.red)
+                    }
                 }
+                // .border(Color.blue)
             }
+            //            if let selectedAlbum = selectedAlbum {
+            //                albumCard(album: selectedAlbum)
+            //            } else {
+            //                HStack {
+            //                    VStack {
+            //                        Spacer()
+            //                        NavigationLink {
+            //                            albumSelectView(filename: .constant("demo"), albums: $albums, selectedAlbums: $selectedAlbums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum, path: $path)
+            //                        } label: {
+            //                            albumCard(album: nil)
+            //                        }
+            //                        Spacer()
+            //                        NavigationLink {
+            //                            albumSelectView(filename: .constant("demo"), albums: $albums, selectedAlbums: $selectedAlbums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum, path: $path)
+            //                        } label: {
+            //                            albumCard(album: nil)
+            //                        }
+            //                        Spacer()
+            //                        NavigationLink {
+            //                            albumSelectView(filename: .constant("demo"), albums: $albums, selectedAlbums: $selectedAlbums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum, path: $path)
+            //                        } label: {
+            //                            albumCard(album: nil)
+            //                        }
+            //                    }
+            //                    .padding()
+            //
+            //                    Spacer()
+            //                    VStack {
+            //                        Spacer()
+            //                        NavigationLink {
+            //                            albumSelectView(filename: .constant("demo"), albums: $albums, selectedAlbums: $selectedAlbums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum, path: $path)
+            //                        } label: {
+            //                            albumCard(album: nil)
+            //                        }
+            //                        Spacer()
+            //                        NavigationLink {
+            //                            albumSelectView(filename: .constant("demo"), albums: $albums, selectedAlbums: $selectedAlbums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum, path: $path)
+            //                        } label: {
+            //                            albumCard(album: nil)
+            //                        }
+            //                        Spacer()
+            //                        NavigationLink {
+            //                            albumSelectView(filename: .constant("demo"), albums: $albums, selectedAlbums: $selectedAlbums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum, path: $path)
+            //                        } label: {
+            //                            albumCard(album: nil)
+            //                        }
+            //                    }
+            //                    .padding()
+            //                }
+            //                Button ("Finished"){
+            //                    //evaluation
+            //                }
+            //                .buttonStyle(.borderedProminent)
+            //                .font(.system(size: 40, weight: .bold, design: .default))
+            //
+            //            }
+            //        }
+            
+            
         }
-        
-        
-        
     }
     
     @ViewBuilder
@@ -52,18 +124,18 @@ struct ContentView: View {
         VStack {
             Image("placeHolder")
                 .resizable()
-                .frame(width: 200, height: 200)
-                // .cornerRadius(20)
-//                .overlay {
-//                    RoundedRectangle(cornerRadius: 10)
-//                        .stroke(Color.black, lineWidth: 2)
-//                }
+                .frame(width: 110, height: 110)
+            // .cornerRadius(20)
+            //                .overlay {
+            //                    RoundedRectangle(cornerRadius: 10)
+            //                        .stroke(Color.black, lineWidth: 2)
+            //                }
             if album == nil  {
-                 Text("No Album Selected For This Slot")
-                    .frame(maxWidth: .infinity,maxHeight: 50, alignment: .leading, )
+                Text("Empty")
+                    .frame(maxWidth: .infinity,maxHeight: 50, alignment: .center, )
                     .aspectRatio(contentMode: .fit)
-                    .multilineTextAlignment(.leading)
-                    .font(.system(size: 25))
+                    .multilineTextAlignment(.center)
+                    .font(.system(size: 13))
                     .fontWeight(.medium)
                     .padding(.horizontal)
                 
@@ -73,17 +145,17 @@ struct ContentView: View {
                     Text(album.title)
                     
                         .multilineTextAlignment(.center)
-                        .font(.system(size: 20))
+                        .font(.system(size: 10))
                         .fontWeight(.bold)
                         .lineLimit(2)
-                        .padding(.top, 10)
+                        .padding(.top, 12)
                     
                     
                     Text(album.artist)
                         .frame(maxWidth: .infinity,maxHeight: 50, alignment: .leading, )
                         .aspectRatio(contentMode: .fit)
                         .multilineTextAlignment(.leading)
-                        .font(.system(size: 20))
+                        .font(.system(size: 10))
                         .fontWeight(.medium)
                         .padding(.horizontal)
                 }
@@ -94,17 +166,18 @@ struct ContentView: View {
             .background(Gradient(colors: [.gray.opacity(0.7), .white.opacity(0.7), .gray.opacity(0.7)]))
             .cornerRadius(20)
             .shadow(radius: 10)
-                
+            
         }
-        .frame(maxWidth: 220, maxHeight: 350)
+        .frame(width: 125, height: 200)
+        .frame(maxWidth: 125, maxHeight: 200)
         .aspectRatio(contentMode: .fit)
         .background(Color.yellow.opacity(0.55))
         .cornerRadius(20)
         .shadow(radius: 10)
         
     }
-        
 }
+
 
 
 #Preview {

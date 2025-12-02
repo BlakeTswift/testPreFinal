@@ -34,6 +34,7 @@ struct albumView: View {
                     .font(.system(size: 15, weight: .bold))
                     .multilineTextAlignment(.center)
                     .lineSpacing(5)
+                    .lineLimit(4)
                     .frame(maxWidth: 300)
                     .background(Color.white)
                 
@@ -41,12 +42,12 @@ struct albumView: View {
                 
                 Spacer()
             }
-            .padding(100)
+            .padding(7)
         }
         .fontDesign(.monospaced)
         .cornerRadius(10)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Image("placeHolder").resizable().aspectRatio(contentMode: .fill).ignoresSafeArea())
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         
         
     }

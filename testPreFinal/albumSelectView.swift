@@ -8,69 +8,106 @@
 import SwiftUI
 import CSV
 struct albumSelectView: View {
-    @Binding var filename: String
+    var index: Int
+    @Binding var selectedAlbums: [Album]
+    
+    var filename: String
     
     @Binding var albums: [Album]
-    @Binding var selectedAlbums: [Album]
     
     @Binding var searchTerm: String
     @Binding var suggestions: [Album]
     @Binding var selectedAlbum: Album?
+    @Binding var path: NavigationPath
+
+    @Environment(\.dismiss) var dismiss
+    
     var body: some View {
-        NavigationStack {
+        // NavigationStack {
             VStack {
-                Text("DEMO\n \(String(describing: selectedAlbum))")
-                    .multilineTextAlignment(.center)
                 VStack {
-                    if searchTerm.isEmpty {
-                        Text("Search Something to get Started")
-                            .frame(width: 200, height: 60, alignment: .center)
-                            .font(.system(size: 20, weight: .bold, design: .default))
-                            .padding(30)
-                            .multilineTextAlignment(.center)
+                    if let selectedAlbum = selectedAlbum {
+                        albumView(album: selectedAlbum)
+                            .frame(width: 400, height: 400, alignment: .center)
+                            .padding(.vertical, 50)
+                            
                     }
                     
-                    else {
+                    if searchTerm.isEmpty && selectedAlbum == nil  {
+                        Text("Search Something to get Started")
+                            .frame(width: 300, height: .infinity, alignment: .center)
+                            .font(.system(size: 50, weight: .bold, design: .default))
+                            .padding(30)
+                            .foregroundStyle(.white)
+                            .multilineTextAlignment(.center)
+                            .shadow(radius: 5, x: 5, y: 5)
+                    }
+                    
+                    else if selectedAlbum == nil {
                         List(suggestions) { suggestion in
                             ForEach(suggestions) { suggestion in
-                                NavigationLink(destination: albumView(album: suggestion)) {
+                                Button {
+                                    selectedAlbum = suggestion
+                                    searchTerm = ""
+                                } label: {
                                     Text(suggestion.title)
-                                    
+                                      //  .listRowBackground(.yellow)
                                 }
+//                                NavigationLink(destination: albumView(album: suggestion)) {
+//                                    Text(suggestion.title)
+//                                    
+//                                }
                             }
                             
                         }
-
-                        Button("Add") {
-                            let lcCompare = searchTerm.lowercased()
-                            selectedAlbums = albums.filter { $0.artist.lowercased() == lcCompare }
-                            
-                            
-                        }
+                        .scrollContentBackground(.hidden)
+                        .tint(.black)
+                        .listRowSpacing(5)
                         
-                        .frame(width: 100, height: 30, alignment: .center)
-                        .font(.system(size: 40, weight: .bold, design: .default))
-                        .buttonStyle(.borderedProminent,)
-                        .padding(30)
+                        .frame(maxWidth: 300)
+                        
+                        
+                        
+
                     }
-                    
+                    else {
+                        // NavigationLink(destination: ContentView(filename: "demo")) {
+                            Button {
+                                if let selectedAlbum = selectedAlbum {
+                                    selectedAlbums[index] = selectedAlbum
+                                }
+        
+//                                let lcCompare = searchTerm.lowercased()
+//                                selectedAlbums = albums.filter { $0.artist.lowercased() == lcCompare }
+//                                // path = NavigationPath()
+                                dismiss()
+                            } label: {
+                                Text("Add")
+                                    .frame(width: 100, height: 30, alignment: .center)
+                                    .font(.system(size: 40, weight: .bold, design: .default))
+                                    .buttonStyle(.borderedProminent,)
+                                    .padding(30)
+                            }
+                        // }
+                    }
                     
                 }
                 
             }
             .searchable(text: $searchTerm)
+        //    .tint(.white)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(.red.opacity(0.70))
             
             .onAppear {
                 readFile( )
             }
-            .onChange(of: albums) { _, _ in
-                if !albums.isEmpty {
-                    selectedAlbums = [albums[0]]
-                }
-                
-            }
+//            .onChange(of: albums) { _, _ in
+//                if !albums.isEmpty {
+//                    selectedAlbums = [albums[0]]
+//                }
+//                
+//            }
             .onChange(of: searchTerm) { _, newValue in
                 if searchTerm.isEmpty {
                     suggestions = []
@@ -80,7 +117,7 @@ struct albumSelectView: View {
                     }
                 }
             }
-        }
+         // }
         
         
     }
@@ -120,6 +157,9 @@ struct albumSelectView: View {
     @Previewable @State var searchTerm: String = ""
     @Previewable @State var suggestions: [Album] = []
     @Previewable @State var selectedAlbum: Album? = nil
-    
-    albumSelectView(filename: .constant("demo"), albums: $albums, selectedAlbums: $selectedAlbums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum)
+    @Previewable @State var path = NavigationPath()
+
+    NavigationStack {
+        albumSelectView(index: 0, selectedAlbums: $selectedAlbums, filename: "demo", albums: $albums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum, path: $path)
+    }
 }
