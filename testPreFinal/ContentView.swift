@@ -8,16 +8,17 @@
 import SwiftUI
 import CSV
 
-
+//Look into web scrapping / getting URL scource
 
 struct Album: Identifiable, Equatable {
     let id: Int
     var title: String
     var artist: String
     var genres: String
-    
+    var url: String
+
     static var empty: Album {
-        Album(id: 0, title: "", artist: "", genres: "")
+        Album(id: 0, title: "", artist: "", genres: "", url: "")
     }
 }
 
@@ -28,20 +29,38 @@ struct ContentView: View {
     
     @State private var path = NavigationPath()
     
-    @State var albums: [Album] = [Album(id: 1, title: "test1", artist: "", genres: ""), Album(id: 1, title: "test2", artist: "", genres: "")]
+    @State var albums: [Album] = [Album(id: 1, title: "test1", artist: "", genres: "", url: ""), Album(id: 1, title: "test2", artist: "", genres: "", url: "")]
     @State var selectedAlbums: [Album] = [.empty, .empty, .empty, .empty, .empty, .empty]
     
     @State var searchTerm: String = ""
     @State var suggestions: [Album] = []
     @State var selectedAlbum: Album? = nil
     
+    @State var noNil: Int = 0
     let columns = [
+        //even numbers are the 1st person odd are the 2nd person
         GridItem(.flexible()),
         GridItem(.flexible())
     ]
     var body: some View {
         NavigationStack(path: $path) {
             VStack {
+                Button("debug") {
+                    noNil = 6
+                    
+                }
+                if noNil == 6 {
+                    NavigationLink {
+                        LoadingView(selectedAlbums: $selectedAlbums)
+                    } label: {
+                        Text("next")
+                    }
+                    .font(.title2)
+                    .padding()
+                    .background(Color.green)
+                    .foregroundColor(.white)
+                    .cornerRadius(10)
+                }
                 LazyVGrid(columns: columns , spacing: 20) {
                     ForEach(0..<selectedAlbums.count, id: \.self) { index in
                         let album = selectedAlbums[index]
@@ -50,81 +69,46 @@ struct ContentView: View {
                         } label: {
                             albumCard(album: album)
                         }
-                        // .border(Color.red)
+                        .onAppear {
+                            if album != .empty {
+                                noNil += 1
+                                
+                            
+                        }
                     }
+                    
                 }
-                // .border(Color.blue)
             }
-            //            if let selectedAlbum = selectedAlbum {
-            //                albumCard(album: selectedAlbum)
-            //            } else {
-            //                HStack {
-            //                    VStack {
-            //                        Spacer()
-            //                        NavigationLink {
-            //                            albumSelectView(filename: .constant("demo"), albums: $albums, selectedAlbums: $selectedAlbums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum, path: $path)
-            //                        } label: {
-            //                            albumCard(album: nil)
-            //                        }
-            //                        Spacer()
-            //                        NavigationLink {
-            //                            albumSelectView(filename: .constant("demo"), albums: $albums, selectedAlbums: $selectedAlbums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum, path: $path)
-            //                        } label: {
-            //                            albumCard(album: nil)
-            //                        }
-            //                        Spacer()
-            //                        NavigationLink {
-            //                            albumSelectView(filename: .constant("demo"), albums: $albums, selectedAlbums: $selectedAlbums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum, path: $path)
-            //                        } label: {
-            //                            albumCard(album: nil)
-            //                        }
-            //                    }
-            //                    .padding()
-            //
-            //                    Spacer()
-            //                    VStack {
-            //                        Spacer()
-            //                        NavigationLink {
-            //                            albumSelectView(filename: .constant("demo"), albums: $albums, selectedAlbums: $selectedAlbums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum, path: $path)
-            //                        } label: {
-            //                            albumCard(album: nil)
-            //                        }
-            //                        Spacer()
-            //                        NavigationLink {
-            //                            albumSelectView(filename: .constant("demo"), albums: $albums, selectedAlbums: $selectedAlbums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum, path: $path)
-            //                        } label: {
-            //                            albumCard(album: nil)
-            //                        }
-            //                        Spacer()
-            //                        NavigationLink {
-            //                            albumSelectView(filename: .constant("demo"), albums: $albums, selectedAlbums: $selectedAlbums, searchTerm: $searchTerm, suggestions: $suggestions, selectedAlbum: $selectedAlbum, path: $path)
-            //                        } label: {
-            //                            albumCard(album: nil)
-            //                        }
-            //                    }
-            //                    .padding()
-            //                }
-            //                Button ("Finished"){
-            //                    //evaluation
-            //                }
-            //                .buttonStyle(.borderedProminent)
-            //                .font(.system(size: 40, weight: .bold, design: .default))
-            //
-            //            }
-            //        }
+            .onAppear {
+                noNil = 0
+                
+                }
+                
+            }
             
+            .frame(maxWidth:.infinity, maxHeight: .infinity)
+            .ignoresSafeArea(.all)
+            .background(.black)
             
         }
+        
     }
+    
     
     @ViewBuilder
     func albumCard (album: Album?) -> some View
     {
         
         VStack {
-            Image("placeHolder")
-                .resizable()
-                .frame(width: 110, height: 110)
+            if album != .empty {
+            if let urlString = album?.url, let url = URL(string: urlString) {
+                    AsyncImage(url: url)
+                    .frame(width: 110, height: 110)
+            } else {
+                Image("placeHolder")
+                    .resizable()
+                    .frame(width: 110, height: 110)
+            }
             // .cornerRadius(20)
             //                .overlay {
             //                    RoundedRectangle(cornerRadius: 10)
@@ -140,38 +124,48 @@ struct ContentView: View {
                     .padding(.horizontal)
                 
             }
-            VStack{
-                if let album = album  {
-                    Text(album.title)
+            
+                VStack{
+                    if let album = album  {
+                        Text(album.title)
+                        
+                            .multilineTextAlignment(.center)
+                            .font(.system(size: 10))
+                            .fontWeight(.bold)
+                            .lineLimit(2)
+                            .padding(.top, 12)
+                        
+                        
+                        Text(album.artist)
+                            .frame(maxWidth: .infinity,maxHeight: 50, alignment: .leading, )
+                            .aspectRatio(contentMode: .fit)
+                            .multilineTextAlignment(.leading)
+                            .font(.system(size: 10))
+                            .fontWeight(.medium)
+                            .padding(.horizontal)
+                    }
                     
-                        .multilineTextAlignment(.center)
-                        .font(.system(size: 10))
-                        .fontWeight(.bold)
-                        .lineLimit(2)
-                        .padding(.top, 12)
-                    
-                    
-                    Text(album.artist)
-                        .frame(maxWidth: .infinity,maxHeight: 50, alignment: .leading, )
-                        .aspectRatio(contentMode: .fit)
-                        .multilineTextAlignment(.leading)
-                        .font(.system(size: 10))
-                        .fontWeight(.medium)
-                        .padding(.horizontal)
                 }
-                
+                .padding(.horizontal, 10)
+                .foregroundStyle(.black)
+                .background(Gradient(colors: [.gray.opacity(0.7), .white.opacity(0.7), .gray.opacity(0.7)]))
+                .cornerRadius(20)
+                .shadow(radius: 10)
             }
-            .padding(.horizontal, 10)
-            .foregroundStyle(.black)
-            .background(Gradient(colors: [.gray.opacity(0.7), .white.opacity(0.7), .gray.opacity(0.7)]))
-            .cornerRadius(20)
-            .shadow(radius: 10)
+            else {
+                Text("Empty")
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(.cyan)
+                
+                    
+            }
             
         }
+        
         .frame(width: 125, height: 200)
         .frame(maxWidth: 125, maxHeight: 200)
         .aspectRatio(contentMode: .fit)
-        .background(Color.yellow.opacity(0.55))
+        .background(Color.white.opacity(0.55))
         .cornerRadius(20)
         .shadow(radius: 10)
         

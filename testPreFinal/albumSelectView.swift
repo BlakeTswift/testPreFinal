@@ -25,6 +25,9 @@ struct albumSelectView: View {
     var body: some View {
         // NavigationStack {
             VStack {
+                Text("albums: \(albums.count)")
+                Text("selectedAlbums: \(selectedAlbums.count)")
+                Text("suggestions: \(suggestions.count)")
                 VStack {
                     if let selectedAlbum = selectedAlbum {
                         albumView(album: selectedAlbum)
@@ -35,7 +38,7 @@ struct albumSelectView: View {
                     
                     if searchTerm.isEmpty && selectedAlbum == nil  {
                         Text("Search Something to get Started")
-                            .frame(width: 300, height: .infinity, alignment: .center)
+                            .frame(maxWidth: 300, maxHeight: .infinity, alignment: .center)
                             .font(.system(size: 50, weight: .bold, design: .default))
                             .padding(30)
                             .foregroundStyle(.white)
@@ -44,7 +47,7 @@ struct albumSelectView: View {
                     }
                     
                     else if selectedAlbum == nil {
-                        List(suggestions) { suggestion in
+                        List {
                             ForEach(suggestions) { suggestion in
                                 Button {
                                     selectedAlbum = suggestion
@@ -111,12 +114,36 @@ struct albumSelectView: View {
 //                
 //            }
             .onChange(of: searchTerm) { _, newValue in
+                let personID = index % 2
                 if searchTerm.isEmpty {
                     suggestions = []
                 }
                 else {
-                    suggestions = albums.filter { $0.title.lowercased().contains(searchTerm.lowercased())
+                    var start = albums.filter { $0.title.lowercased().contains(searchTerm.lowercased())
                     }
+                    if personID == 0 {
+                        for i in 0..<3 {
+                            let locIndex = 2 * i
+                            let locAlbum = selectedAlbums[locIndex]
+                            if locAlbum != Album.empty {
+                                if start.contains(locAlbum) {
+                                    start.removeAll(where: { $0 == locAlbum })
+                                }
+                            }
+                        }
+                    } else {
+                        for i in 0..<3 {
+                            let locIndex = 2 * i + 1
+                            let locAlbum = selectedAlbums[locIndex]
+                            if locAlbum != Album.empty {
+                                if start.contains(locAlbum) {
+                                    start.removeAll(where: { $0 == locAlbum })
+                                }
+                            }
+                        }
+
+                    }
+                    suggestions = start
                 }
             }
          // }
@@ -136,7 +163,7 @@ struct albumSelectView: View {
                 while let row = csv.next() {
                     // print("\(row)")
                     if let id = Int(row[0]) {
-                        let album = Album(id: id, title: row[1], artist: row[2],genres: row[4])
+                        let album = Album(id: id, title: row[1], artist: row[2],genres: row[4], url: row[7])
                         print(album)
                         myAlbums.append(album)
                     }

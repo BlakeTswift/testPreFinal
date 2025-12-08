@@ -54,6 +54,6 @@ struct albumView: View {
 }
 
 #Preview {
-    @Previewable @State var album: Album = Album(id: 1, title: "My Album", artist: "XYZ", genres: "Rock, Pop, Jazz, Hip Hop, Soul, R&B, Funk, Soul, Jazz, Blues, Country, Gospel, World Music, Latin, World Music")
+    @Previewable @State var album: Album = Album(id: 1, title: "My Album", artist: "XYZ", genres: "Rock, Pop, Jazz, Hip Hop, Soul, R&B, Funk, Soul, Jazz, Blues, Country, Gospel, World Music, Latin, World Music", url: "")
     albumView(album: album)
 }
