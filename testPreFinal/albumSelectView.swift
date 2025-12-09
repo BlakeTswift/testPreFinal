@@ -25,9 +25,6 @@ struct albumSelectView: View {
     var body: some View {
         // NavigationStack {
             VStack {
-                Text("albums: \(albums.count)")
-                Text("selectedAlbums: \(selectedAlbums.count)")
-                Text("suggestions: \(suggestions.count)")
                 VStack {
                     if let selectedAlbum = selectedAlbum {
                         albumView(album: selectedAlbum)

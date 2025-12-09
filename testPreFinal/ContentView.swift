@@ -10,7 +10,7 @@ import CSV
 
 //Look into web scrapping / getting URL scource
 
-struct Album: Identifiable, Equatable {
+struct Album: Identifiable, Equatable , Hashable {
     let id: Int
     var title: String
     var artist: String
@@ -19,6 +19,16 @@ struct Album: Identifiable, Equatable {
 
     static var empty: Album {
         Album(id: 0, title: "", artist: "", genres: "", url: "")
+    }
+    
+    // 1,To Pimp a Butterfly,Kendrick Lamar,"March 15, 2015","Conscious Hip Hop, Jazz Rap, West Coast Hip Hop",95,"28,594 ratings",https://www.albumoftheyear.org/album/29250-kendrick-lamar-to-pimp-a-butterfly.php
+
+    static var butterfly: Album {
+        Album(id: 1, title: "To Pimp a Butterfly", artist: "Kendrick Lamar", genres: "Conscious Hip Hop, Jazz Rap, West Coast Hip Hop", url: "https://www.albumoftheyear.org/album/29250-kendrick-lamar-to-pimp-a-butterfly.php")
+    }
+    //3,In Rainbows,Radiohead,"October 10, 2007","Art Rock, Alternative Rock",94,"19,366 ratings",https://www.albumoftheyear.org/album/363-radiohead-in-rainbows.php
+    static var rainbows: Album {
+        Album(id: 3, title: "In Rainbows", artist: "Radiohead", genres: "Art Rock, Alternative Rock", url: "https://www.albumoftheyear.org/album/363-radiohead-in-rainbows.php")
     }
 }
 
@@ -51,7 +61,7 @@ struct ContentView: View {
                 }
                 if noNil == 6 {
                     NavigationLink {
-                        LoadingView(selectedAlbums: $selectedAlbums)
+                        LoadingView(selectedAlbums: $selectedAlbums, albums: $albums)
                     } label: {
                         Text("next")
                     }
