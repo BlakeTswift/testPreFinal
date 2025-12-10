@@ -8,48 +8,77 @@
 import SwiftUI
 
 struct LoadingView: View {
+    
+    @State private var recommendedAlbum: Album? = nil
+    
     @Binding var selectedAlbums: [Album]
     @Binding var albums: [Album]
 
     @State private var dict : [String: Int] = [:]
-    @State private var genres : [String] = ["Hip Hop", "Jazz", "Rap", "Pop", "Rock", "Classical"]
+    @State private var genres : [String] = ["Hip Hop", "Jazz", "Rap", "Pop", "Rock", "Classical", "Soul", "R&B", "Country", "Emo", "Metal"]
 
     let gridLayout = [GridItem(.flexible())]
     
+    @State private var ready: Bool = false
+    
+    @Environment(\.dismiss) var dismiss
     var body: some View {
-Button("debug")
-        {
-            FinalAlbumRecommendation(selectedAlbums: selectedAlbums)
-        }
-        VStack(alignment: .leading) {
-            Text("Person 1")
-                .font(.headline)
-                .padding(.horizontal)
-            ScrollView(.horizontal) {
+        VStack {
+            if ready == true {
+
+                albumCard(album: recommendedAlbum)
+                    .padding(40)
+                Spacer()
+                Text("WOW great taste why don't you try again?")
+                    .font(.system(size: 30))
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.white)
+                    .shadow(radius: 5)
+                    .padding(20)
+                    .fontWeight(.heavy)
                 HStack {
-                    ForEach(Array(selectedAlbums.enumerated()), id: \.offset) { index, album in
-                        if index % 2 == 0 {
-                            AlbumRowView(album: album, index: index)
-                        }
+                    Spacer()
+                    Button{
+                        dismiss()
                     }
+                    label:{
+                        Circle()
+                            .frame(width: 100)
+                            .foregroundStyle(.green)
+                    }
+                    .overlay {
+                        Text("Back")
+                            .font(.system(size: 30))
+                            .fontWeight(.heavy)
+                            .foregroundStyle(.white)
+                    }
+                    .padding(20)
                 }
             }
-            .padding(.horizontal)
             
             
-            Text("Person 2")
-                .font(.headline)
-                .padding(.horizontal)
-            ScrollView(.horizontal) {
-                HStack {
-                    ForEach(Array(selectedAlbums.enumerated()), id: \.offset) { index, album in
-                        if index % 2 != 0 {
-                            AlbumRowView(album: album, index: index)
-                        }
-                    }
+            else {
+              
+                Button("Let's Go!")
+                {
+                    self.recommendedAlbum = FinalAlbumRecommendation(selectedAlbums: selectedAlbums)
+                    ready.toggle()
                 }
-            }
+                .buttonStyle(.borderedProminent)
+                .font(.system(size: 80))
+            Text("Are you ready to see what we know you will love?")
+                .font(.system(size: 50))
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.white)
+                .shadow(radius: 5)
+                .padding(.bottom, 100)
+                .fontWeight(.heavy)
+            
         }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.gray.opacity(0.5))
+
     }
 }
 
@@ -83,11 +112,10 @@ extension LoadingView {
         return highestGenre
     }
     
-    func FinalAlbumRecommendation(selectedAlbums: [Album]) //-> Album
+    func FinalAlbumRecommendation(selectedAlbums: [Album]) -> Album
     
     {
         
-        //Find The Generas
         dict = [:]
         print("\(String(describing: selectedAlbums.first?.genres))")
         for album in selectedAlbums {
@@ -112,15 +140,97 @@ extension LoadingView {
                 }
             }
         }
-        
+        if start.isEmpty {
+            print("No suitable recommendation found. Returning empty album.")
+            return Album.empty
+        }
+        if start.count > 20 {
+            
+            if start.count >= 20 {
+                start = Array(start[10..<20]).shuffled()
+            } else {
+                
+                start.shuffle()
+            }
+        }
         
         print(start)
-
-        //Return that as an album type and send it to the last screen where you can see the results
+        print("Winner")
+        print(start[0])
+        return (start[0])
+        
+    }
+    
+    @ViewBuilder
+    func albumCard (album: Album?) -> some View
+    {
+        
+        VStack {
+            if album != .empty {
+                if let urlString = album?.url, let url = URL(string: urlString) {
+                    AsyncImage(url: url)
+                        .frame(width: 220, height: 220)
+                } else {
+                    Image("placeHolder")
+                        .resizable()
+                        .frame(width: 220, height: 220)
+                }
+                
+                if album == nil  {
+                    Text("Empty")
+                        .frame(maxWidth: .infinity,maxHeight: 100, alignment: .center, )
+                        .aspectRatio(contentMode: .fit)
+                        .multilineTextAlignment(.center)
+                        .font(.system(size: 26))
+                        .fontWeight(.medium)
+                        .padding(.horizontal)
+                    
+                }
+                
+                VStack{
+                    if let album = album  {
+                        Text(album.title)
+                        
+                            .multilineTextAlignment(.center)
+                            .font(.system(size: 20))
+                            .fontWeight(.bold)
+                            .lineLimit(4)
+                            .padding(.top, 24)
+                        
+                        
+                        Text(album.artist)
+                            .frame(maxWidth: .infinity,maxHeight: 50, alignment: .leading, )
+                            .aspectRatio(contentMode: .fit)
+                            .multilineTextAlignment(.leading)
+                            .font(.system(size: 20))
+                            .fontWeight(.medium)
+                            .padding(.horizontal)
+                    }
+                    
+                }
+                .padding(.horizontal, 20)
+                .foregroundStyle(.black)
+                .background(Gradient(colors: [.gray.opacity(0.7), .white.opacity(0.7), .gray.opacity(0.7)]))
+                .cornerRadius(20)
+                .shadow(radius: 10)
+            }
+            else {
+                Text("Empty")
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(.cyan)
+                
+                
+            }
+            
+        }
+        .frame(width: 250, height: 400)
+        .aspectRatio(contentMode: .fit)
+        .background(Color.white.opacity(0.55))
+        .cornerRadius(20)
+        .shadow(radius: 10)
         
     }
 }
-
 
 #Preview {
     @Previewable @State var selectedAlbums: [Album] = [.butterfly, .rainbows]

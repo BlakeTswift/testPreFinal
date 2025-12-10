@@ -119,11 +119,7 @@ struct ContentView: View {
                     .resizable()
                     .frame(width: 110, height: 110)
             }
-            // .cornerRadius(20)
-            //                .overlay {
-            //                    RoundedRectangle(cornerRadius: 10)
-            //                        .stroke(Color.black, lineWidth: 2)
-            //                }
+
             if album == nil  {
                 Text("Empty")
                     .frame(maxWidth: .infinity,maxHeight: 50, alignment: .center, )

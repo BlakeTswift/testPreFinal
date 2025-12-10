@@ -51,12 +51,9 @@ struct albumSelectView: View {
                                     searchTerm = ""
                                 } label: {
                                     Text(suggestion.title)
-                                      //  .listRowBackground(.yellow)
+
                                 }
-//                                NavigationLink(destination: albumView(album: suggestion)) {
-//                                    Text(suggestion.title)
-//                                    
-//                                }
+
                             }
                             
                         }
@@ -71,15 +68,13 @@ struct albumSelectView: View {
 
                     }
                     else {
-                        // NavigationLink(destination: ContentView(filename: "demo")) {
+                       
                             Button {
                                 if let selectedAlbum = selectedAlbum {
                                     selectedAlbums[index] = selectedAlbum
                                 }
         
-//                                let lcCompare = searchTerm.lowercased()
-//                                selectedAlbums = albums.filter { $0.artist.lowercased() == lcCompare }
-//                                // path = NavigationPath()
+
                                 searchTerm = ""
                                 selectedAlbum = nil
                                 dismiss()
@@ -90,26 +85,20 @@ struct albumSelectView: View {
                                     .buttonStyle(.borderedProminent,)
                                     .padding(30)
                             }
-                        // }
+                        
                     }
                     
                 }
                 
             }
             .searchable(text: $searchTerm)
-        //    .tint(.white)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(.red.opacity(0.70))
             
             .onAppear {
                 readFile( )
             }
-//            .onChange(of: albums) { _, _ in
-//                if !albums.isEmpty {
-//                    selectedAlbums = [albums[0]]
-//                }
-//                
-//            }
+
             .onChange(of: searchTerm) { _, newValue in
                 let personID = index % 2
                 if searchTerm.isEmpty {
@@ -143,7 +132,7 @@ struct albumSelectView: View {
                     suggestions = start
                 }
             }
-         // }
+
         
         
     }
@@ -158,7 +147,6 @@ struct albumSelectView: View {
             if let stream = InputStream(url: url) {
                 let csv = try! CSVReader(stream: stream)
                 while let row = csv.next() {
-                    // print("\(row)")
                     if let id = Int(row[0]) {
                         let album = Album(id: id, title: row[1], artist: row[2],genres: row[4], url: row[7])
                         print(album)
