@@ -55,10 +55,10 @@ struct ContentView: View {
     var body: some View {
         NavigationStack(path: $path) {
             VStack {
-                Button("debug") {
-                    noNil = 6
-                    
-                }
+//                Button("debug") {
+//                    noNil = 6
+//                    
+//                }
                 if noNil == 6 {
                     NavigationLink {
                         LoadingView(selectedAlbums: $selectedAlbums, albums: $albums)
